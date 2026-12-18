@@ -2,14 +2,16 @@ import { Check, CornerDownRight, Info, LoaderCircle, Pause, Play, RefreshCw, Rot
 import { useEffect, useState } from 'react'
 import { enlacesOficiales, formatoDuracion, seleccion, valores, video, type Cancion, type Disco, type Enlace } from '../data'
 import { usePlayer, type Estado } from '../player/PlayerContext'
+import { registrar } from '../lib/medicion'
 import { href } from '../router'
 
 /* ENT-10 · Enlace oficial / Botón */
 export function BotonSeguir({ enlace, principal }: { enlace: Enlace; principal?: boolean }) {
   return (
     <div>
-      <a className={`btn btn-bloque ${principal ? 'btn-primario' : 'btn-secundario'}`} href={enlace.url} target="_blank" rel="noopener noreferrer">
-        Seguir en {enlace.plataforma}
+      <a className={`btn btn-bloque ${principal ? 'btn-primario' : 'btn-secundario'}`} href={enlace.url} target="_blank" rel="noopener noreferrer"
+        onClick={() => void registrar('clic_seguir', 'enlace', enlace.id)}>
+        {enlace.texto}
       </a>
       <div className="oficial"><Check size={13} aria-hidden /> Cuenta oficial en <b>{enlace.plataforma}</b></div>
     </div>
@@ -90,6 +92,8 @@ export function DiscoFila({ disco, detalle }: { disco: Disco; detalle?: string }
 export function ListaSeleccion({ titulo = 'h2' }: { titulo?: 'h1' | 'h2' }) {
   const p = usePlayer()
   const T = titulo
+  // T02 · escenario E3: si la selección no está publicada o no tiene entre 4 y 6 temas, la sección no se muestra.
+  if (!seleccion.visible) return null
   return (
     <section className="pila" aria-labelledby="sel-titulo">
       <div className="lista-cabecera"><span className="eyebrow">La selección</span><span>{String(seleccion.items.length).padStart(2, '0')} temas</span></div>
@@ -102,7 +106,7 @@ export function ListaSeleccion({ titulo = 'h2' }: { titulo?: 'h1' | 'h2' }) {
       <ol className="lista">
         {seleccion.items.map((c, i) => <li key={c.id}><FilaTema cancion={c} numero={i + 1} cola={seleccion.items} /></li>)}
       </ol>
-      <AvisoFragmentos />
+      {seleccion.aviso && <AvisoFragmentos />}
     </section>
   )
 }
@@ -138,6 +142,7 @@ export function VideoPresentacion({ titulo = 'h2' }: { titulo?: 'h2' | 'h3' }) {
   const ver = () => {
     if (p.estado === 'reproduciendo') p.pausar() // nunca dos sonidos a la vez
     setT(0); setEstado('reproduciendo')
+    void registrar('ver_video', 'video', video.id)
   }
 
   return (
@@ -167,7 +172,7 @@ export function VideoPresentacion({ titulo = 'h2' }: { titulo?: 'h2' | 'h3' }) {
             <h3>¿Te gustó?</h3>
             <p>Seguí escuchando o seguinos para no perderte nada.</p>
             <button type="button" className="btn btn-primario" onClick={() => p.reproducir(seleccion.items[0], seleccion.items)}><Play size={15} aria-hidden /> Escuchar «{seleccion.nombre}»</button>
-            <a className="btn btn-borde" href={enlacesOficiales[0].url} target="_blank" rel="noopener noreferrer">Seguir en {enlacesOficiales[0].plataforma}</a>
+            <a className="btn btn-borde" href={enlacesOficiales[0].url} target="_blank" rel="noopener noreferrer" onClick={() => void registrar('clic_seguir', 'enlace', enlacesOficiales[0].id)}>{enlacesOficiales[0].texto}</a>
             <button type="button" className="link" style={{ color: '#fff', justifySelf: 'center' }} onClick={ver}><RotateCcw size={14} aria-hidden /> Volver a ver</button>
           </div>
         )}

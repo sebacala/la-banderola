@@ -12,6 +12,7 @@ export type Ruta =
   | { nombre: 'tema'; slug: string }
   | { nombre: 'banda' }
   | { nombre: 'componente' }
+  | { nombre: 'panel' }
 
 function leer(): Ruta {
   const h = window.location.hash.replace(/^#\/?/, '')
@@ -23,6 +24,7 @@ function leer(): Ruta {
   if (a === 'temas' && b) return { nombre: 'tema', slug: decodeURIComponent(b) }
   if (a === 'banda') return { nombre: 'banda' }
   if (a === 'componente') return { nombre: 'componente' }
+  if (a === 'panel') return { nombre: 'panel' }
   return { nombre: 'inicio' }
 }
 
@@ -51,4 +53,5 @@ export const href = {
   tema: (slug: string) => `#/temas/${slug}`,
   banda: '#/banda',
   componente: '#/componente',
+  panel: '#/panel',
 }

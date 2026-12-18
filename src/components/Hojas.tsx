@@ -3,6 +3,7 @@ import { Check, Copy, MessageCircle, Sparkles } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { banda, enlacesOficiales, urlTema, type Cancion } from '../data'
 import { BotonSeguir } from './Piezas'
+import { registrarCompartir } from '../lib/medicion'
 
 type Abierta = { tipo: 'seguir' } | { tipo: 'compartir'; cancion: Cancion } | null
 type Ctx = { abrirSeguir: () => void; abrirCompartir: (c: Cancion) => void; cerrar: () => void }
@@ -93,11 +94,13 @@ function HojaCompartir({ cancion, onCerrar }: { cancion: Cancion; onCerrar: () =
   const url = `https://${urlTema(cancion)}`
   const mensaje = `Escuchá este tema de ${banda.nombre}, te va a gustar:`
   const copiar = async () => {
+    void registrarCompartir(cancion, 'otro', mensaje)
     try { await navigator.clipboard.writeText(`${mensaje} ${url}`); setCopiado(true) } catch { setCopiado(false) }
   }
   const stories = async () => {
+    void registrarCompartir(cancion, 'instagram_stories', mensaje)
     if (navigator.share) { try { await navigator.share({ title: cancion.titulo, text: mensaje, url }) } catch { /* cancelado */ } }
-    else copiar()
+    else { try { await navigator.clipboard.writeText(`${mensaje} ${url}`); setCopiado(true) } catch { setCopiado(false) } }
   }
   return (
     <Hoja titulo="Compartir este tema" bajada="Tus amigos llegan directo a escucharlo, sin registrarse." onCerrar={onCerrar}>
@@ -110,7 +113,7 @@ function HojaCompartir({ cancion, onCerrar }: { cancion: Cancion; onCerrar: () =
         <figcaption className="mensaje">{mensaje}<br /><span style={{ color: 'var(--primary)' }}>{urlTema(cancion)}</span></figcaption>
       </figure>
       <div className="compartir-botones">
-        <a className="btn btn-primario" href={`https://wa.me/?text=${encodeURIComponent(`${mensaje} ${url}`)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} aria-hidden /> WhatsApp</a>
+        <a className="btn btn-primario" href={`https://wa.me/?text=${encodeURIComponent(`${mensaje} ${url}`)}`} target="_blank" rel="noopener noreferrer" onClick={() => void registrarCompartir(cancion, 'whatsapp', mensaje)}><MessageCircle size={15} aria-hidden /> WhatsApp</a>
         <button type="button" className="btn btn-borde" onClick={stories}><Sparkles size={15} aria-hidden /> Stories</button>
         <button type="button" className="btn btn-borde" onClick={copiar}>{copiado ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {copiado ? 'Copiado' : 'Copiar link'}</button>
       </div>

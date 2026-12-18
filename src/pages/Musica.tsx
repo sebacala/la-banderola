@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { loEsencial, seleccion } from '../data'
+import { href as rutas } from '../router'
 import { href } from '../router'
 import { AvisoFragmentos, BloqueSeguir, ListaSeleccion } from '../components/Piezas'
 
@@ -8,7 +9,9 @@ export function Musica() {
   return (
     <div className="contenedor" style={{ maxWidth: 720 }}>
       <div style={{ padding: '32px 0 24px' }}>
-        <ListaSeleccion titulo="h1" />
+        {seleccion.visible ? <ListaSeleccion titulo="h1" /> : (
+          <div className="vacio"><h1 className="h-4xl">Pronto, una selección para empezar</h1><p className="texto-sm">Mientras tanto, buscá un tema.</p><a className="btn btn-primario" href={rutas.buscar()}>Buscar un tema</a></div>
+        )}
         <p style={{ margin: '16px 0 0' }}>
           <a className="link" href={href.esencial}>¿Preferís escucharla en Spotify? Abrí «{loEsencial.nombre}» <ArrowRight size={14} aria-hidden /></a>
         </p>
@@ -25,7 +28,7 @@ export function Esencial() {
   return (
     <div className="contenedor" style={{ maxWidth: 720 }}>
       <section className="pila" style={{ padding: '32px 0 24px' }} aria-labelledby="esencial-t">
-        <div className="lista-cabecera"><span className="eyebrow">La selección</span><span>{String(seleccion.items.length).padStart(2, '0')} temas</span></div>
+        <div className="lista-cabecera"><span className="eyebrow">La selección</span><span>{String(loEsencial.cantidad).padStart(2, '0')} temas</span></div>
         <h1 id="esencial-t" className="h-4xl">{loEsencial.nombre}</h1>
         <p className="texto">{loEsencial.descripcion}</p>
         {loEsencial.embedUrl ? (

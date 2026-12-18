@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import type { Cancion } from '../data'
+import { registrar } from '../lib/medicion'
 
 /**
  * Máquina de estados de la reproducción (nota «Clase 07 · Canción» en Obsidian).
@@ -87,10 +88,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Cargando: simula la respuesta del embed, con guarda de timeout → error.
   useEffect(() => {
     if (s.estado !== 'cargando' || !s.activa) return
-    const falla = s.activa.simularError
+    const falla = s.activa.sinFuente
     const t = setTimeout(() => dispatch({ type: falla ? 'FALLA' : 'LISTO' }), CARGA_MS * (falla ? 1.5 : 1))
     const timeout = setTimeout(() => dispatch({ type: 'FALLA' }), TIMEOUT_MS)
     return () => { clearTimeout(t); clearTimeout(timeout) }
+  }, [s.estado, s.activa])
+
+  // Medición (T02 § 6): reproducir → play · error → error_reproduccion · fin → tema_completo
+  useEffect(() => {
+    if (!s.activa) return
+    if (s.estado === 'cargando') void registrar('play', 'cancion', s.activa.id)
+    if (s.estado === 'error') void registrar('error_reproduccion', 'cancion', s.activa.id)
   }, [s.estado, s.activa])
 
   useEffect(() => {
@@ -100,7 +108,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [s.estado])
 
   useEffect(() => {
-    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= largoDe(s.activa)) dispatch({ type: 'FIN' })
+    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= largoDe(s.activa)) {
+      void registrar('tema_completo', 'cancion', s.activa.id)
+      dispatch({ type: 'FIN' })
+    }
   }, [s.posicion, s.activa, s.estado])
 
   const value: Ctx = {

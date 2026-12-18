@@ -33,7 +33,7 @@ export function Buscar({ q }: { q: string }) {
   const hay = r.temas.length + r.discos.length > 0
   const principal = r.temas[0]
   const relacionados = principal ? delMismoDisco(principal) : []
-  const paraEmpezar = [seleccion.items[0], seleccion.items[2]]
+  const paraEmpezar = (seleccion.items.length ? [seleccion.items[0], seleccion.items[2]] : canciones.slice(0, 2)).filter(Boolean)
 
   return (
     <div className="contenedor">
