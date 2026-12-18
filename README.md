@@ -2,7 +2,7 @@
 
 Proyecto **5W—LaBanderola** del módulo *IA para UX/UI: Product Design* (Labasad), clase 07.
 
-Implementa el flujo **JTBD-01 / US-01.02**: quien descubre la banda puede escuchar la selección «Empezá por acá» sin registrarse ni salir de la web.
+Usa los tokens del archivo de Figma (violeta + Space Grotesk). Implementa el flujo **JTBD-01 / US-01.02**: quien descubre la banda puede escuchar la selección «Empezá por acá» sin registrarse ni salir de la web.
 
 | Paso | Qué hay |
 | --- | --- |
