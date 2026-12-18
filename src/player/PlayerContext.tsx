@@ -1,96 +1,94 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useEffect, useReducer, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import type { Cancion } from '../data'
 
 /**
- * Máquina de estados de la reproducción (ver nota «Clase 07 · Canción» en Obsidian).
+ * Máquina de estados de la reproducción (nota «Clase 07 · Canción» en Obsidian).
  *
- *   reposo ──reproducir──▶ cargando ──listo──▶ reproduciendo ──pausar──▶ pausado
- *                             │                    ▲   │                  │
- *                             └─falla/timeout─▶ error  └──fin──▶ siguiente │
- *                                         └─reintentar─▶ cargando ◀─reanudar┘ (directo a reproduciendo)
+ *   reposo ─reproducir→ cargando ─listo→ reproduciendo ─pausar→ pausado ─reanudar→ reproduciendo
+ *                          └─falla / timeout 8 s→ error ─reintentar→ cargando
+ *   reproduciendo ─fin→ cargando (siguiente)  |  último tema ─fin→ finalizado (P4)
  *
- * Guarda: solo una canción activa. Reproducir otra deja la anterior en reposo.
+ * Guarda: una sola canción activa. Reproducir otra deja la anterior en reposo.
  */
 export type Estado = 'reposo' | 'cargando' | 'reproduciendo' | 'pausado' | 'error'
 
-type S = { activa: Cancion | null; estado: Exclude<Estado, 'reposo'> | null; posicion: number; cola: Cancion[] }
+type S = {
+  activa: Cancion | null
+  estado: Exclude<Estado, 'reposo'> | null
+  posicion: number
+  cola: Cancion[]
+  finalizado: boolean
+}
 
 type Ev =
   | { type: 'REPRODUCIR'; cancion: Cancion; cola?: Cancion[] }
-  | { type: 'LISTO' }
-  | { type: 'FALLA' }
-  | { type: 'PAUSAR' }
-  | { type: 'REANUDAR' }
-  | { type: 'REINTENTAR' }
-  | { type: 'TICK'; seg: number }
-  | { type: 'FIN' }
-  | { type: 'DETENER' }
+  | { type: 'LISTO' } | { type: 'FALLA' } | { type: 'PAUSAR' } | { type: 'REANUDAR' } | { type: 'REINTENTAR' }
+  | { type: 'TICK'; seg: number } | { type: 'FIN' } | { type: 'SIGUIENTE' } | { type: 'ANTERIOR' }
 
-const inicial: S = { activa: null, estado: null, posicion: 0, cola: [] }
+const inicial: S = { activa: null, estado: null, posicion: 0, cola: [], finalizado: false }
+
+const cargar = (s: S, c: Cancion): S => ({ ...s, activa: c, estado: 'cargando', posicion: 0, finalizado: false })
 
 function reducer(s: S, e: Ev): S {
+  const i = s.cola.findIndex((c) => c.id === s.activa?.id)
   switch (e.type) {
-    case 'REPRODUCIR':
-      // Guarda «una sola activa»: cualquier otra pasa implícitamente a reposo.
+    case 'REPRODUCIR': {
+      const cola = e.cola ?? s.cola
       if (s.activa?.id === e.cancion.id && s.estado === 'pausado') return { ...s, estado: 'reproduciendo' }
       if (s.activa?.id === e.cancion.id && (s.estado === 'reproduciendo' || s.estado === 'cargando')) return s
-      return { activa: e.cancion, estado: 'cargando', posicion: 0, cola: e.cola ?? s.cola }
-    case 'LISTO':
-      return s.estado === 'cargando' ? { ...s, estado: 'reproduciendo' } : s
-    case 'FALLA':
-      return s.estado === 'cargando' ? { ...s, estado: 'error' } : s
-    case 'PAUSAR':
-      return s.estado === 'reproduciendo' ? { ...s, estado: 'pausado' } : s
-    case 'REANUDAR':
-      return s.estado === 'pausado' ? { ...s, estado: 'reproduciendo' } : s
-    case 'REINTENTAR':
-      return s.estado === 'error' ? { ...s, estado: 'cargando', posicion: 0 } : s
-    case 'TICK':
-      return s.estado === 'reproduciendo' ? { ...s, posicion: s.posicion + e.seg } : s
-    case 'FIN': {
-      const i = s.cola.findIndex((c) => c.id === s.activa?.id)
-      const sig = i >= 0 ? s.cola[i + 1] : undefined
-      return sig ? { ...s, activa: sig, estado: 'cargando', posicion: 0 } : { ...s, activa: null, estado: null, posicion: 0 }
+      return cargar({ ...s, cola }, e.cancion)
     }
-    case 'DETENER':
-      return { ...inicial, cola: s.cola }
+    case 'LISTO': return s.estado === 'cargando' ? { ...s, estado: 'reproduciendo' } : s
+    case 'FALLA': return s.estado === 'cargando' ? { ...s, estado: 'error' } : s
+    case 'PAUSAR': return s.estado === 'reproduciendo' ? { ...s, estado: 'pausado' } : s
+    case 'REANUDAR': return s.estado === 'pausado' ? { ...s, estado: 'reproduciendo' } : s
+    case 'REINTENTAR': return s.estado === 'error' && s.activa ? cargar(s, s.activa) : s
+    case 'TICK': return s.estado === 'reproduciendo' ? { ...s, posicion: s.posicion + e.seg } : s
+    case 'FIN':
+    case 'SIGUIENTE': {
+      const sig = i >= 0 ? s.cola[i + 1] : undefined
+      if (sig) return cargar(s, sig)
+      return e.type === 'FIN' ? { ...s, estado: null, posicion: 0, finalizado: true } : s
+    }
+    case 'ANTERIOR': {
+      if (s.posicion > 3 && s.activa) return cargar(s, s.activa) // reinicia el tema, como en cualquier reproductor
+      const ant = i > 0 ? s.cola[i - 1] : undefined
+      return ant ? cargar(s, ant) : s
+    }
   }
 }
 
 type Ctx = S & {
+  indice: number
   estadoDe: (c: Cancion) => Estado
   reproducir: (c: Cancion, cola?: Cancion[]) => void
   pausar: () => void
   reanudar: () => void
   reintentar: () => void
   siguiente: () => void
-  detener: () => void
-  terminoCola: boolean
+  anterior: () => void
 }
 
 const PlayerCtx = createContext<Ctx | null>(null)
 
-const CARGA_DEMO_MS = 1000
+const CARGA_MS = 900
 const TIMEOUT_MS = 8000
-/** En la demo el tiempo corre x12 para poder ver el fin de tema sin esperar 3 minutos. */
-const VELOCIDAD_DEMO = 12
+/** Demo: el tiempo corre x10 para poder ver el fin de tema y de la selección sin esperar 20 minutos. */
+const VELOCIDAD_DEMO = 10
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const [s, dispatch] = useReducer(reducer, inicial)
-  const terminoRef = useRef(false)
-  const [, forzar] = useReducer((x: number) => x + 1, 0)
 
-  // Cargando: simula la respuesta del embed. Guarda de timeout → error.
+  // Cargando: simula la respuesta del embed, con guarda de timeout → error.
   useEffect(() => {
     if (s.estado !== 'cargando' || !s.activa) return
     const falla = s.activa.simularError
-    const t = setTimeout(() => dispatch({ type: falla ? 'FALLA' : 'LISTO' }), falla ? CARGA_DEMO_MS * 1.4 : CARGA_DEMO_MS)
+    const t = setTimeout(() => dispatch({ type: falla ? 'FALLA' : 'LISTO' }), CARGA_MS * (falla ? 1.5 : 1))
     const timeout = setTimeout(() => dispatch({ type: 'FALLA' }), TIMEOUT_MS)
     return () => { clearTimeout(t); clearTimeout(timeout) }
   }, [s.estado, s.activa])
 
-  // Reproduciendo: avanza el tiempo y dispara FIN.
   useEffect(() => {
     if (s.estado !== 'reproduciendo') return
     const id = setInterval(() => dispatch({ type: 'TICK', seg: VELOCIDAD_DEMO / 4 }), 250)
@@ -98,29 +96,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [s.estado])
 
   useEffect(() => {
-    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= s.activa.duracion) {
-      const esUltima = s.cola.length > 0 && s.cola[s.cola.length - 1].id === s.activa.id
-      terminoRef.current = esUltima
-      forzar()
-      dispatch({ type: 'FIN' })
-    }
-  }, [s.posicion, s.activa, s.estado, s.cola])
-
-  const reproducir = useCallback((c: Cancion, cola?: Cancion[]) => {
-    terminoRef.current = false
-    dispatch({ type: 'REPRODUCIR', cancion: c, cola })
-  }, [])
+    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= s.activa.duracion) dispatch({ type: 'FIN' })
+  }, [s.posicion, s.activa, s.estado])
 
   const value: Ctx = {
     ...s,
-    terminoCola: terminoRef.current,
+    indice: s.cola.findIndex((c) => c.id === s.activa?.id),
     estadoDe: (c) => (s.activa?.id === c.id && s.estado ? s.estado : 'reposo'),
-    reproducir,
+    reproducir: (c, cola) => dispatch({ type: 'REPRODUCIR', cancion: c, cola }),
     pausar: () => dispatch({ type: 'PAUSAR' }),
     reanudar: () => dispatch({ type: 'REANUDAR' }),
     reintentar: () => dispatch({ type: 'REINTENTAR' }),
-    siguiente: () => dispatch({ type: 'FIN' }),
-    detener: () => dispatch({ type: 'DETENER' }),
+    siguiente: () => dispatch({ type: 'SIGUIENTE' }),
+    anterior: () => dispatch({ type: 'ANTERIOR' }),
   }
   return <PlayerCtx.Provider value={value}>{children}</PlayerCtx.Provider>
 }

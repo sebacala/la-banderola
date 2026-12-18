@@ -1,51 +1,46 @@
-import { Cancion } from './components/Cancion'
-import { canciones } from './data'
-import type { Estado } from './player/PlayerContext'
+import { ArrowUpRight } from 'lucide-react'
+import { Reproductor } from './components/Reproductor'
+import { enlacePrincipal } from './data'
+import { Componente } from './pages/Componente'
+import { Musica } from './pages/Musica'
+import { Banda, Tema } from './pages/Otras'
+import { href, useRuta } from './router'
 
-const estados: Estado[] = ['reposo', 'cargando', 'reproduciendo', 'pausado', 'error']
-
-/** Playground del componente Canción: interactivo arriba, todos los estados abajo. */
 export default function App() {
+  const ruta = useRuta()
   return (
-    <main style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 40, background: '#fafafa', minHeight: '100vh' }}>
-      <section>
-        <h2 style={h2}>Canción · interactivo</h2>
-        <p style={nota}>Probá reproducir, pausar y tocar otro tema: solo uno suena a la vez. «Volver a salir» simula un error para probar Reintentar.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
-          <div style={card}>
-            {canciones.map((c) => <Cancion key={c.id} cancion={c} cola={canciones} />)}
-          </div>
-          <div style={card}><Cancion cancion={canciones[0]} formato="pagina" cola={canciones} /></div>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <header className="cabecera">
+        <div className="contenedor">
+          <a className="marca" href={href.musica}>
+            <b>La Banderola</b>
+            <small className="solo-escritorio">Sitio oficial</small>
+          </a>
+          <nav className="nav" aria-label="Principal">
+            <a href={href.musica} className="solo-escritorio" aria-current={ruta.nombre === 'musica' ? 'page' : undefined}>Música</a>
+            <a href={href.banda} className="boton-borde solo-escritorio" aria-current={ruta.nombre === 'banda' ? 'page' : undefined}>Conocer la banda</a>
+            <a href={enlacePrincipal.url} target="_blank" rel="noopener noreferrer" className="solo-movil" style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>
+              Sitio oficial <ArrowUpRight size={12} aria-hidden />
+            </a>
+          </nav>
         </div>
-      </section>
+      </header>
 
-      <section>
-        <h2 style={h2}>Estados · fila</h2>
-        <div style={{ ...card, display: 'grid', gap: 4 }}>
-          {estados.map((e) => (
-            <div key={e} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <code style={etq}>{e}</code><Cancion cancion={canciones[0]} estadoForzado={e} />
-            </div>
-          ))}
-        </div>
-      </section>
+      <main style={{ flex: 1 }}>
+        {ruta.nombre === 'musica' && <Musica />}
+        {ruta.nombre === 'tema' && <Tema slug={ruta.slug} />}
+        {ruta.nombre === 'banda' && <Banda />}
+        {ruta.nombre === 'componente' && <div className="contenedor" style={{ padding: '24px 20px' }}><Componente /></div>}
+      </main>
 
-      <section>
-        <h2 style={h2}>Estados · página</h2>
-        <div style={{ display: 'flex', gap: 16, overflowX: 'auto', paddingBottom: 8 }}>
-          {estados.map((e) => (
-            <div key={e} style={{ ...card, flexShrink: 0 }}>
-              <code style={etq}>{e}</code>
-              <Cancion cancion={canciones[0]} formato="pagina" estadoForzado={e} />
-            </div>
-          ))}
+      <Reproductor />
+
+      <footer className="pie">
+        <div className="contenedor">
+          <span>LA BANDEROLA · BANDA URUGUAYA</span>
+          <span>Prototipo de clase · contenido de ejemplo · <a href={href.componente}>componente Canción</a></span>
         </div>
-      </section>
-    </main>
+      </footer>
+    </div>
   )
 }
-
-const h2 = { fontFamily: 'var(--font-heading)', fontSize: 20, margin: '0 0 8px', color: 'var(--heading-foreground)' }
-const nota = { fontSize: 13, color: 'var(--muted-foreground)', margin: '0 0 16px', maxWidth: 560 }
-const card = { background: '#fff', borderRadius: 12, padding: 12, boxShadow: '0 1px 2px rgba(0,0,0,.06)' }
-const etq = { fontSize: 11, color: 'var(--muted-foreground)', width: 96, display: 'inline-block' }

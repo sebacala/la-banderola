@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# La Banderola · sitio oficial (prototipo)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Proyecto **5W—LaBanderola** del módulo *IA para UX/UI: Product Design* (Labasad), clase 07.
 
-Currently, two official plugins are available:
+Implementa el flujo **JTBD-01 / US-01.02**: quien descubre la banda puede escuchar la selección «Empezá por acá» sin registrarse ni salir de la web.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Paso | Qué hay |
+| --- | --- |
+| P1 · Llegar | Portada «Temas destacados» con acceso a la música en la primera pantalla |
+| P2 · Encontrar | Selección de 5 temas, con carga (skeleton) y ocultamiento si está vacía |
+| P3 · Escuchar | Reproductor persistente: sigue sonando al navegar; anterior/siguiente; carga y error recuperable |
+| P4 · Continuar | Fin de selección: «Volver a escuchar», «Seguir en plataforma», «Conocer la banda» |
 
-## React Compiler
+- `#/componente`: playground del componente **Canción** con sus 5 estados (Reposo, Cargando, Reproduciendo, Pausado, Error).
+- `?simular=error`: fuerza el estado de error en «La ciudad despierta» para probar la recuperación.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Diseño:** [Figma · Labasad](https://www.figma.com/design/52i0OKacZGqd0BGg9KCPBz/Labasad) · máquina de estados en `src/player/PlayerContext.tsx`.
 
-## Expanding the Oxlint configuration
+> ⚠️ Contenido de ejemplo. La reproducción es una **demo simulada** (el tiempo corre ×10): el reproductor embebido se conecta cuando la banda confirme los enlaces oficiales (`embedUrl` en `src/data.ts`).
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Desarrollo
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Publicación automática en GitHub Pages con cada push a `main` (`.github/workflows/deploy.yml`).
