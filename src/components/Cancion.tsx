@@ -1,7 +1,7 @@
 import { ArrowUpRight, LoaderCircle, Pause, Play, RefreshCw } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { formatoDuracion, type Cancion as TCancion } from '../data'
-import { usePlayer, type Estado } from '../player/PlayerContext'
+import { largoDe, usePlayer, type Estado } from '../player/PlayerContext'
 
 type Props = {
   cancion: TCancion
@@ -41,7 +41,7 @@ export function Cancion({ cancion, formato = 'fila', cola, estadoForzado }: Prop
     else if (estado === 'error') p.reintentar()
   }
 
-  const progreso = p.activa?.id === cancion.id ? Math.min(1, p.posicion / cancion.duracion) : 0
+  const progreso = p.activa?.id === cancion.id ? Math.min(1, p.posicion / largoDe(cancion)) : 0
   const meta = (
     <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
       <span>{cancion.disco}</span>
@@ -127,7 +127,7 @@ export function Cancion({ cancion, formato = 'fila', cola, estadoForzado }: Prop
         <div style={{ display: 'flex', gap: 8 }}>
           {cancion.enlaces.map((e) => (
             <a key={e.plataforma} href={e.url} target="_blank" rel="noopener noreferrer"
-              style={{ flex: 1, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 4, height: 40, borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--secondary)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+              style={{ flex: 1, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 4, height: 40, borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--card)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
               {e.plataforma} <ArrowUpRight size={14} aria-hidden />
             </a>
           ))}

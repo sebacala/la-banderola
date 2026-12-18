@@ -2,21 +2,24 @@
 
 Proyecto **5W—LaBanderola** del módulo *IA para UX/UI: Product Design* (Labasad), clase 07.
 
-Usa los tokens del archivo de Figma (violeta + Space Grotesk). Implementa el flujo **JTBD-01 / US-01.02**: quien descubre la banda puede escuchar la selección «Empezá por acá» sin registrarse ni salir de la web.
+Usa los tokens del archivo de Figma (violeta + Space Grotesk) y sigue las 15 pantallas de la página **«JTBD 01»** (JTBD-01 · descubrir quién es la banda detrás de una canción).
 
-| Paso | Qué hay |
-| --- | --- |
-| P1 · Llegar | Portada «Temas destacados» con acceso a la música en la primera pantalla |
-| P2 · Encontrar | Selección de 5 temas, con carga (skeleton) y ocultamiento si está vacía |
-| P3 · Escuchar | Reproductor persistente: sigue sonando al navegar; anterior/siguiente; carga y error recuperable |
-| P4 · Continuar | Fin de selección: «Volver a escuchar», «Seguir en plataforma», «Conocer la banda» |
+| Ruta | Pantalla | Historia |
+| --- | --- | --- |
+| `#/` | 01 Portada · 02 Video terminado | US-01.01 (S1-01-01 ★, S1-01-02, S1-01-03) |
+| `#/musica` | 03 Empezá por acá | US-01.02 (S1-02-01 ★) |
+| `#/musica/lo-esencial` | 04 «Lo esencial» embebida | S1-02-03 |
+| `#/buscar?q=` | 05 Resultados · 06 Sin resultados | US-01.03 |
+| `#/temas/:slug` | 07 Página por canción · 08 Compartir (hoja) | S1-02-02 · S1-03-03 |
+| `#/banda` | 09 La banda | US-01.04 (S1-03-01) |
+| «Seguir a la banda» | 10 Seguir (hoja) | US-01.05 |
 
-- `#/componente`: playground del componente **Canción** con sus 5 estados (Reposo, Cargando, Reproduciendo, Pausado, Error).
-- `?simular=error`: fuerza el estado de error en «La ciudad despierta» para probar la recuperación.
+- Hojas 08 y 10: diálogo modal; foco en el título, foco atrapado, Escape/Cancelar y retorno al botón que la abrió.
+- Reproducción continua con mini reproductor persistente (máquina de estados en `src/player/PlayerContext.tsx`).
+- `#/componente`: playground del componente **Canción** (Reposo, Cargando, Reproduciendo, Pausado, Error).
+- `?simular=error`: fuerza el error en «La ciudad despierta». `?rapido`: acelera el tiempo ×10 (pruebas).
 
-**Diseño:** [Figma · Labasad](https://www.figma.com/design/52i0OKacZGqd0BGg9KCPBz/Labasad) · máquina de estados en `src/player/PlayerContext.tsx`.
-
-> ⚠️ Contenido de ejemplo. La reproducción es una **demo simulada** (el tiempo corre ×10): el reproductor embebido se conecta cuando la banda confirme los enlaces oficiales (`embedUrl` en `src/data.ts`).
+> ⚠️ Contenido de ejemplo (fotos, valores, influencias, cuentas oficiales). La reproducción es una **demo**: fragmentos de 30 s como en los embeds sin sesión, hasta tener los `embedUrl` oficiales (`src/data.ts`).
 
 ## Desarrollo
 

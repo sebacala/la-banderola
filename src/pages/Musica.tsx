@@ -1,48 +1,47 @@
-import { ArrowUpRight, Disc3, Play } from 'lucide-react'
-import { Seleccion } from '../components/Seleccion'
-import { enlacePrincipal, seleccion } from '../data'
-import { usePlayer } from '../player/PlayerContext'
+import { ArrowRight } from 'lucide-react'
+import { loEsencial, seleccion } from '../data'
 import { href } from '../router'
+import { AvisoFragmentos, BloqueSeguir, ListaSeleccion } from '../components/Piezas'
 
-/** P1 · Llegar a la web + P2 · Encontrar los temas destacados (US-01.02). */
+/** 03 · Empezá por acá (US-01.02, S1-02-01 ★): reproducción continua sin registro. */
 export function Musica() {
-  const p = usePlayer()
-  const destacada = seleccion.items[0]
-  const disco = p.activa ?? destacada
-
   return (
-    <div className="contenedor musica">
-      <div>
-        <span className="eyebrow">Banda uruguaya / Música</span>
-        <h1 className="titulo-xl">Temas<br />destacados</h1>
-        <p className="bajada">{seleccion.descripcion}</p>
-        <button className="btn btn-primario btn-bloque auto-escritorio" type="button" onClick={() => p.reproducir(destacada, seleccion.items)}>
-          <Play size={15} aria-hidden /> Escuchar selección
-        </button>
-        <p className="nota">Sin registro · El audio empieza cuando vos elegís.</p>
-        <div className="disco-destacado">
-          <img src={destacada.portada} alt={`Portada de ${destacada.disco}`} />
-          <div>
-            <h3>{destacada.disco}</h3>
-            <p>Arte y disco de ejemplo. Una primera puerta a la selección.</p>
-          </div>
-        </div>
+    <div className="contenedor" style={{ maxWidth: 720 }}>
+      <div style={{ padding: '32px 0 24px' }}>
+        <ListaSeleccion titulo="h1" />
+        <p style={{ margin: '16px 0 0' }}>
+          <a className="link" href={href.esencial}>¿Preferís escucharla en Spotify? Abrí «{loEsencial.nombre}» <ArrowRight size={14} aria-hidden /></a>
+        </p>
       </div>
+      <div style={{ padding: '16px 0 48px' }}>
+        <BloqueSeguir titulo="¿Te gustó lo que escuchaste?" />
+      </div>
+    </div>
+  )
+}
 
-      <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
-        <Seleccion />
-        <section aria-labelledby="sigue">
-          <span id="sigue" className="etiqueta-seccion">Que no quede acá</span>
-          <div className="acciones">
-            <a className="btn btn-borde" href={enlacePrincipal.url} target="_blank" rel="noopener noreferrer">Seguir en plataforma</a>
-            <a className="btn btn-borde" href={href.banda}>Conocer la banda</a>
+/** 04 · «Lo esencial» embebida (S1-02-03): alternativa técnica con el reproductor de la plataforma. */
+export function Esencial() {
+  return (
+    <div className="contenedor" style={{ maxWidth: 720 }}>
+      <section className="pila" style={{ padding: '32px 0 24px' }} aria-labelledby="esencial-t">
+        <div className="lista-cabecera"><span className="eyebrow">La selección</span><span>{String(seleccion.items.length).padStart(2, '0')} temas</span></div>
+        <h1 id="esencial-t" className="h-4xl">{loEsencial.nombre}</h1>
+        <p className="texto">{loEsencial.descripcion}</p>
+        {loEsencial.embedUrl ? (
+          <iframe title={`Playlist «${loEsencial.nombre}» en Spotify`} src={loEsencial.embedUrl} height={352} style={{ width: '100%', border: 0, borderRadius: 12 }} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+        ) : (
+          <div className="video" style={{ aspectRatio: 'auto', height: 352 }} role="img" aria-label="Lugar del reproductor de Spotify (pendiente del enlace oficial)">
+            <div style={{ textAlign: 'center', display: 'grid', gap: 6 }}>
+              <span>Reproductor de Spotify / Bandcamp</span>
+              <span style={{ color: 'var(--media-foreground-muted)', fontSize: 13 }}>iframe embebido · embed_url · 352 px de alto</span>
+            </div>
           </div>
-          <p style={{ margin: '14px 0 0' }}>
-            <a className="link" href={disco.enlaces[0].url} target="_blank" rel="noopener noreferrer">
-              <Disc3 size={15} aria-hidden /> Ver disco: {disco.disco} <ArrowUpRight size={13} aria-hidden />
-            </a>
-          </p>
-        </section>
+        )}
+        <AvisoFragmentos>Sin sesión en Spotify solo suenan fragmentos de 30 s. Iniciá sesión para escuchar los temas completos.</AvisoFragmentos>
+      </section>
+      <div style={{ padding: '16px 0 48px' }}>
+        <BloqueSeguir titulo="Guardala en tu plataforma" />
       </div>
     </div>
   )

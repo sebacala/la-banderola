@@ -74,8 +74,12 @@ const PlayerCtx = createContext<Ctx | null>(null)
 
 const CARGA_MS = 900
 const TIMEOUT_MS = 8000
-/** Demo: el tiempo corre x10 para poder ver el fin de tema y de la selección sin esperar 20 minutos. */
-const VELOCIDAD_DEMO = 10
+/** Sin registro, los embeds solo reproducen fragmentos de 30 s (nota de las pantallas 03 y 04). */
+export const FRAGMENTO_S = 30
+/** `?rapido` en la URL acelera el tiempo ×10 (solo para pruebas). */
+const VELOCIDAD_DEMO =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('rapido') ? 10 : 1
+export const largoDe = (c: Cancion) => Math.min(c.duracion, FRAGMENTO_S)
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const [s, dispatch] = useReducer(reducer, inicial)
@@ -96,7 +100,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [s.estado])
 
   useEffect(() => {
-    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= s.activa.duracion) dispatch({ type: 'FIN' })
+    if (s.activa && s.estado === 'reproduciendo' && s.posicion >= largoDe(s.activa)) dispatch({ type: 'FIN' })
   }, [s.posicion, s.activa, s.estado])
 
   const value: Ctx = {
